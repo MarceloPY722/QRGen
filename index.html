@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f0f0f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 44px 36px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #000;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #000;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text span { color: #666; }
+
+        .subtitle {
+            font-size: 13px;
+            color: #999;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper { display: flex; gap: 8px; }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 13px 16px;
+            border: 1.5px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+            color: #222;
+        }
+
+        .input-wrapper input:focus { border-color: #000; }
+
+        .input-wrapper input::placeholder { color: #bbb; }
+
+        .btn {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #000;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #333;
+        }
+
+        .qr-container {
+            margin-top: 24px;
+            padding: 28px;
+            background: #f7f7f7;
+            border-radius: 16px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .qr-container.visible { display: flex; }
+
+        .qr-box {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            line-height: 0;
+        }
+
+        #qrcode { width: 220px; height: 220px; }
+        #qrcode img, #qrcode canvas { width: 100% !important; height: 100% !important; }
+
+        .qr-url {
+            font-size: 13px;
+            color: #999;
+            text-align: center;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        .btn-download {
+            width: 100%;
+            padding: 13px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-download:hover { background: #333; }
+
+        .error-msg {
+            color: #c00;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error-msg.visible { display: block; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .footer a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #bbb;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .footer a:hover { color: #000; }
+
+        @media (max-width: 520px) {
+            .card { padding: 28px 20px; }
+            .input-wrapper { flex-direction: column; }
+            .input-wrapper .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">
+            <div class="logo-icon">QR</div>
+            <div>
+                <div class="logo-text">QR<span>Generator</span></div>
+                <div class="subtitle">Convertidor de links a QR</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="urlInput">Tu enlace</label>
+            <div class="input-wrapper">
+                <input type="url" id="urlInput" placeholder="https://ejemplo.com" autocomplete="off" spellcheck="false" />
+                <button class="btn btn-primary" id="generateBtn">Generar</button>
+            </div>
+            <div class="error-msg" id="errorMsg">Por favor ingresa un enlace valido</div>
+        </div>
+
+        <div class="qr-container" id="qrContainer">
+            <div class="qr-box"><div id="qrcode"></div></div>
+            <div class="qr-url" id="qrUrl"></div>
+            <button class="btn-download" id="downloadBtn">Descargar QR</button>
+        </div>
+
+        <footer class="footer">
+            <a href="https://github.com/MarceloPY722" target="_blank" rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                MarceloPY722
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const qrContainer = document.getElementById('qrContainer');
+        const qrDiv = document.getElementById('qrcode');
+        const qrUrl = document.getElementById('qrUrl');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorMsg = document.getElementById('errorMsg');
+
+        let currentQR = null;
+        let currentUrl = '';
+
+        function normalizeUrl(str) {
+            str = str.trim();
+            if (!str) return '';
+            if (!/^https?:\/\//i.test(str)) str = 'https://' + str;
+            return str;
+        }
+
+        function isValidUrl(str) {
+            try { const url = new URL(str); return url.protocol === 'http:' || url.protocol === 'https:'; }
+            catch { return false; }
+        }
+
+        function generateQR() {
+            const raw = urlInput.value;
+            const url = normalizeUrl(raw);
+            currentUrl = url;
+
+            if (!url || !isValidUrl(url)) {
+                errorMsg.classList.add('visible');
+                return;
+            }
+            errorMsg.classList.remove('visible');
+
+            qrDiv.innerHTML = '';
+            currentQR = new QRCode(qrDiv, {
+                text: url,
+                width: 220,
+                height: 220,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            qrUrl.textContent = url;
+            qrContainer.classList.add('visible');
+        }
+
+        function downloadQR() {
+            const canvas = qrDiv.querySelector('canvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            const ts = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+            link.download = `QR_${ts}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        generateBtn.addEventListener('click', generateQR);
+        urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') generateQR(); });
+        urlInput.addEventListener('input', () => errorMsg.classList.remove('visible'));
+        downloadBtn.addEventListener('click', downloadQR);
+    </script>
+</body>
+</html>
